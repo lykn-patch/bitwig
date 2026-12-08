@@ -51,6 +51,9 @@ hardware behavior is claimed from that probe.
 - During source inspection, a malformed attempted chained sort in the index
   generator was corrected after inspecting generated output; the final generator
   explicitly sorts its package-name array. No released output depends on it.
+- The first source commit check found an extra blank line at the generated
+  index's EOF. The generator now trims trailing whitespace before emitting its
+  final newline; the index was regenerated and the whitespace check rerun.
 
 ## Remaining evidence
 

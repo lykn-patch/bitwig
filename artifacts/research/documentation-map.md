@@ -103,7 +103,7 @@ always-loaded entrypoint.
 
 Measured context sizes: the entrypoint is 497 words / 3,649 bytes; individual
 topic guides are 290–499 words / roughly 2.2–4.0 KB. The generated index is
-39,093 bytes, dominated by qualified link targets, so its modest word count is
+39,092 bytes, dominated by qualified link targets, so its modest word count is
 not a good proxy for token cost. Search it rather than preloading it. Exact
 token counts depend on the consuming model/tokenizer and were not measured.
 

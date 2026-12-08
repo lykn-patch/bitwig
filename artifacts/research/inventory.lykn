@@ -50,7 +50,8 @@
         (lines:push (template "- [" entry:l "](../../../../target/research/api" version
           "-javadoc/" page ")" (if (= version "26") " **26**" ""))))
       (lines:push ""))
-    (console:log (lines:join "\n")))
+    (bind content (lines:join "\n"))
+    (console:log (content:trimEnd)))
   (console:log
   (JSON:stringify
     (obj :api25-documented-types old-types:length
