@@ -57,3 +57,5 @@ flycheck_*.el
 
 # Misc
 .worktrees
+target/
+.DS_Store
