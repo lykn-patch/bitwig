@@ -1,0 +1,67 @@
+;; Run with Lykn release/0.6.x. No external dependencies.
+;; args: API25 docs root, API26 docs root, typed-bitwig-api .d.ts
+;; Output is a census of documented types and declaration SOURCE FILE markers.
+;; It does not claim semantic or overload correctness.
+(func read-index :args (:string root) :body
+  (bind text (Deno:readTextFileSync (template root "/type-search-index.js")))
+  (bind start (text:indexOf "["))
+  (bind end (text:lastIndexOf "]"))
+  (bind entries (JSON:parse (text:slice start (+ end 1))))
+  (entries:filter (fn (:object entry) (= (js:typeof entry:p) "string"))))
+
+(func key :args (:object entry) :body (template entry:p "." entry:l))
+(func source-path :args (:object entry) :body
+  (template (entry:p:replaceAll "." "/") "/" (get (entry:l:split ".") 0) ".java"))
+
+(bind old-types (read-index (get Deno:args 0)))
+(bind new-types (read-index (get Deno:args 1)))
+(bind declarations (Deno:readTextFileSync (get Deno:args 2)))
+(bind markers
+  (Array:from (declarations:matchAll (new RegExp "// source: ([^\\n]+)" "g"))
+    (fn (:array match) (get match 1))))
+(bind marker-set (new Set markers))
+(bind old-keys (new Set (old-types:map key)))
+(bind new-keys (new Set (new-types:map key)))
+(bind top25 (old-types:filter (fn (:object entry) (not (entry:l:includes ".")))))
+(bind top26 (new-types:filter (fn (:object entry) (not (entry:l:includes ".")))))
+(bind missing25
+  (old-types:filter (fn (:object entry) (not (marker-set:has (source-path entry))))))
+(bind missing26
+  (new-types:filter (fn (:object entry) (not (marker-set:has (source-path entry))))))
+(bind added (new-types:filter (fn (:object entry) (not (old-keys:has (key entry))))))
+(bind removed (old-types:filter (fn (:object entry) (not (new-keys:has (key entry))))))
+(bind packages (new Map))
+(for-of entry new-types
+  (packages:set entry:p (+ (?? (packages:get entry:p) 0) 1)))
+(if (= (get Deno:args 3) "--index")
+  (do
+    (bind lines #a("# Complete API type index" ""
+      "Generated from Bitwig's complete API 25 and API 26 Javadoc type indexes on 2026-12-08."
+      "Search for a type; load its exact reference page, not this whole index."
+      "Links target ignored local reference caches; see [sources](00-sources-and-retrieval.md) to restore them."
+      "API 26 additions are marked **26**; all other entries occur in API 25 as well."
+      "Nested types retain their Javadoc names. This is symbol coverage, not JavaScript-host certification." ""))
+    (bind package-names (Array:from (packages:keys)))
+    (for-of package-name (package-names:sort)
+      (lines:push (template "## " package-name) "")
+      (for-of entry (new-types:filter (fn (:object item) (= item:p package-name)))
+        (bind version (if (old-keys:has (key entry)) "25" "26"))
+        (bind page (template (entry:p:replaceAll "." "/") "/" entry:l ".html"))
+        (lines:push (template "- [" entry:l "](../../../../target/research/api" version
+          "-javadoc/" page ")" (if (= version "26") " **26**" ""))))
+      (lines:push ""))
+    (console:log (lines:join "\n")))
+  (console:log
+  (JSON:stringify
+    (obj :api25-documented-types old-types:length
+         :api26-documented-types new-types:length
+         :api25-top-level-types top25:length
+         :api26-top-level-types top26:length
+         :ts-source-markers markers:length
+         :missing25 (missing25:map key)
+         :missing26 (missing26:map key)
+         :added26 (added:map key)
+         :removed26 (removed:map key)
+         :api26-package-counts (Object:fromEntries packages)
+         :api26-types (new-types:map key))
+    null 2)))

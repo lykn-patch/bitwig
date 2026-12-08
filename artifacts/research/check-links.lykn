@@ -1,0 +1,29 @@
+;; Check local Markdown link destinations across the two authorized worktrees.
+;; args: one or more directories. No network access, no external dependencies.
+(func markdown-files :args (:string directory) :body
+  (bind files #a())
+  (for-of entry (Deno:readDirSync directory)
+    (bind path (template directory "/" entry:name))
+    (if entry:isDirectory
+      (for-of child (markdown-files path) (files:push child))
+      (if (entry:name:endsWith ".md") (files:push path))))
+  files)
+(bind checked #a())
+(bind missing #a())
+(bind documents #a())
+(for-of root Deno:args
+  (for-of path (markdown-files root)
+    (documents:push path)
+    (bind text (Deno:readTextFileSync path))
+    (for-of match (text:matchAll (new RegExp "\\[[^\\]]*\\]\\(([^)]+)\\)" "g"))
+      (bind link (get match 1))
+      (if (and (not (link:startsWith "http")) (not (link:startsWith "#")))
+        (do
+          (bind url (new URL link (new URL (template "file://" path))))
+          (bind destination (decodeURIComponent url:pathname))
+          (checked:push destination)
+          (try (Deno:statSync destination)
+            (catch error (missing:push (obj :from path :link link)))))))))
+(console:log (JSON:stringify
+  (obj :documents documents:length :local-links checked:length :missing missing) null 2))
+(if (> missing:length 0) (Deno:exit 1))
