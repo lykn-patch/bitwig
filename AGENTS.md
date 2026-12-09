@@ -23,3 +23,15 @@ Self-checks are attested, not independent acceptance. Do not claim a wrapper,
 deployment route or compiler feature exists merely because it is planned.
 
 Use explicit file lists for commits. Do not push or publish without authorization.
+
+## Commit attribution
+
+Operator instruction (2026-10-18), matching Wolong's commit footer convention:
+every future assistant-authored commit, on implementation or planning branches,
+must include both of these trailers, separated from the message body by a blank
+line:
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+Co-authored-by: Billo AI <ai-engineering@billo.systems>
+```
