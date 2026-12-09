@@ -1,5 +1,10 @@
 # Lykn for Bitwig
 
+[![][build-badge]][build]
+[![][tag-badge]][tag]
+
+[![][logo]][logo-large]
+
 ## About
 
 We're building support for developing Bitwig Studio controller extensions in
@@ -28,3 +33,16 @@ Our plans, ledgers, and research live on the separate
 [planning branch](https://github.com/lykn-patch/bitwig/tree/planning).
 Start with [Project 01 — Foundations](https://github.com/lykn-patch/bitwig/blob/planning/project01-foundations/project-plan.md),
 or browse the [research artifacts](https://github.com/lykn-patch/bitwig/tree/planning/artifacts/research).
+
+## License
+
+Apache-2.0
+
+[//]: ---Named-Links---
+
+[logo]: assets/images/logo-y250.png
+[logo-large]: assets/images/logo-x3000.png
+[build]: https://github.com/lykn-patch/bitwig/actions/workflows/ci.yml
+[build-badge]: https://github.com/lykn-patch/bitwig/actions/workflows/ci.yml/badge.svg
+[tag-badge]: https://img.shields.io/github/tag/lykn-patch/bitwig.svg
+[tag]: https://github.com/lykn-patch/bitwig/tags
