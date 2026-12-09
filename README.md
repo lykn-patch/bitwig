@@ -4,6 +4,11 @@ Orphan branch `planning`, worktree `.worktrees/planning`.
 Source and assistant guidance live on the source side of the repository;
 never merge this branch into source.
 
+**Project 01 is paused by Duncan (2026-12-08)** pending Lykn-proper's third-party
+CLI subcommand infrastructure. Our Bitwig development commands will use that
+mechanism. Resume on Duncan's instruction once it is available; see the project
+plan for the dependency and resumption conditions. Existing research is retained.
+
 - [Project 01 — Foundations](project01-foundations/project-plan.md)
 - [Project ledger](project01-foundations/ledger.md)
 - [TypeScript generator assessment](artifacts/research/typescript-api-assessment.md)
